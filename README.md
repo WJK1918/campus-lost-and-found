@@ -4,6 +4,8 @@
 
 一个面向校园场景的失物招领 Web 应用：发布寻物/招领信息、按关键词和分类检索、提交认领申请、发布者审核、站内通知、管理员后台治理。项目采用 **Flask + SQLite + Bootstrap 5**，无需前端构建工具，克隆后几分钟即可本地运行和演示。
 
+[![CI](https://github.com/WJK1918/campus-lost-and-found/actions/workflows/ci.yml/badge.svg)](https://github.com/WJK1918/campus-lost-and-found/actions/workflows/ci.yml)
+
 > 详细的分工、七天排期和协作规范见 [docs/四组分工与一周开发方案.docx](docs/四组分工与一周开发方案.docx)。
 
 ![首页预览](docs/screenshots/home.png)
