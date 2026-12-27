@@ -58,7 +58,7 @@ def register():
             db.session.add(user)
             db.session.commit()
             login_user(user)
-            flash("注册成功，欢迎加入校园失物招领！", "success")
+            flash("注册成功，欢迎加入汕头大学校园失物招领系统！", "success")
             return redirect(_safe_next(request.args.get("next")) or url_for("items.index"))
 
     return render_template("auth/register.html")

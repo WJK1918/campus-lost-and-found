@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ '编辑信息' if mode == 'edit' else '发布信息' }} · 校园失物招领{% endblock %}
+{% block title %}{{ '编辑信息' if mode == 'edit' else '发布信息' }} · 汕头大学校园失物招领系统{% endblock %}
 
 {% block content %}
 {% set current_type = item.item_type if item else request.form.get('item_type', 'lost') %}

@@ -1,12 +1,12 @@
-# 校园失物招领系统（Campus Lost & Found）
+# 汕头大学校园失物招领系统（Campus Lost & Found）
 
-软件工程课程小组项目 · **8 人 / 4 组 / 一周冲刺版**。
+软件工程课程小组项目 · **8 人 / 4 组**。
 
-一个面向校园场景的失物招领 Web 应用：发布寻物/招领信息、按关键词和分类检索、提交认领申请、发布者审核、站内通知、管理员后台治理。项目采用 **Flask + SQLite + Bootstrap 5**，无需前端构建工具，克隆后几分钟即可本地运行和演示。
+一个面向汕头大学校园场景的失物招领 Web 应用：发布寻物/招领信息、按关键词和分类检索、提交认领申请、发布者审核、站内通知、管理员后台治理。项目采用 **Flask + SQLite + Bootstrap 5**，无需前端构建工具，克隆后几分钟即可本地运行和演示。
 
 [![CI](https://github.com/WJK1918/campus-lost-and-found/actions/workflows/ci.yml/badge.svg)](https://github.com/WJK1918/campus-lost-and-found/actions/workflows/ci.yml)
 
-> 详细的分工、七天排期和协作规范见 [docs/四组分工与一周开发方案.docx](docs/四组分工与一周开发方案.docx)。
+> 详细的分工、开发排期和协作规范见 [docs/四组分工与开发执行方案.docx](docs/四组分工与开发执行方案.docx)。
 
 ![首页预览](docs/screenshots/home.png)
 
@@ -30,7 +30,7 @@
 
 | 层 | 选型 | 说明 |
 |---|---|---|
-| 后端 | Python 3.12 + Flask 3 | 轻量、易读，适合一周交付 |
+| 后端 | Python 3.12 + Flask 3 | 轻量、易读，适合课程项目快速开发 |
 | 数据库 | SQLite + Flask-SQLAlchemy | 零配置，文件型数据库，方便演示 |
 | 模板 | Jinja2 + Bootstrap 5 | 服务端渲染，无需 Node 构建 |
 | 认证 | Flask-Login + Flask-WTF | 会话登录、CSRF 防护 |
@@ -126,9 +126,9 @@ campus-lost-and-found/
 | 第 1 组 | 账号、权限、个人中心、用户管理 | `app/auth.py`、`app/templates/auth/` |
 | 第 2 组 | 发布、检索、详情、图片 | `app/items.py`、`app/templates/items/` |
 | 第 3 组 | 认领申请、审核、状态流转、通知 | `app/claims.py`、`app/notifications.py` |
-| 第 4 组 | 管理后台、质量保障、CI、部署、演示数据 | `app/admin.py`、`tests/`、`.github/` |
+| 第 4 组（组长所在组） | **最终整合与交付**、管理后台、测试、CI、部署、文档验收 | `app/admin.py`、`app/__init__.py`、`tests/`、`.github/`、`docs/` |
 
-> 实际分组时每组 2 人：1 人偏后端/接口，1 人偏前端/页面与测试；组长负责每日站会、合并 PR 和最终演示。
+> 实际分组时每组 2 人：1 人偏后端/接口，1 人偏前端/页面与测试。组长在第 4 组，负责每日站会、跨组整合、合并 PR、最终验收与演示交付。
 
 ## 8. GitHub 协作流程
 
@@ -154,7 +154,7 @@ git push -u origin feat/item-search
 - 不提交 `instance/`、`.env`、`app/static/uploads/` 下的真实图片。
 - 提交信息格式：`feat(模块): ...` / `fix(模块): ...` / `docs: ...`。
 
-## 9. 一周交付目标
+## 9. 开发排期
 
 - Day 1：仓库、环境、数据模型、登录注册、页面骨架
 - Day 2：发布 + 首页列表 + 搜索筛选
