@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}管理后台 · 校园失物招领{% endblock %}
+
+{% block content %}
+<section class="container mt-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h4 fw-bold mb-1">管理后台</h1>
+      <p class="text-muted small mb-0">查看系统数据、处理待审核申请、管理用户和内容。</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('admin.users') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-people me-1"></i>用户管理</a>
+      <a href="{{ url_for('admin.items') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-box-seam me-1"></i>内容管理</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="text-muted small mb-2"><i class="bi bi-people me-1"></i>注册用户</div>
+        <div class="stat-value">{{ stats.users }}</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="text-muted small mb-2"><i class="bi bi-collection me-1"></i>信息总数</div>
+        <div class="stat-value">{{ stats.items }}</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="text-muted small mb-2"><i class="bi bi-hourglass-split me-1"></i>待审核申请</div>
+        <div class="stat-value">{{ stats.pending_claims }}</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="text-muted small mb-2"><i class="bi bi-check2-circle me-1"></i>已解决</div>
+        <div class="stat-value">{{ stats.resolved_items }}</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="info-panel p-4">
+        <h2 class="h5 fw-bold mb-3"><i class="bi bi-inbox me-1"></i>待审核申请</h2>
+        {% if pending_claims %}
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="table-light">
+                <tr><th>物品</th><th>申请人</th><th>时间</th><th></th></tr>
+              </thead>
+              <tbody>
+                {% for claim in pending_claims %}
+                  <tr>
+                    <td><a href="{{ url_for('items.detail', item_id=claim.item.id) }}" class="fw-semibold text-dark">{{ claim.item.title|truncate(24) }}</a></td>
+                    <td>{{ claim.claimant.name }}</td>
+                    <td class="small text-muted">{{ claim.created_at|format_dt('%m-%d %H:%M') }}</td>
+                    <td class="text-end"><a href="{{ url_for('items.detail', item_id=claim.item.id) }}" class="btn btn-sm btn-outline-primary">去审核</a></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="text-muted py-4 text-center">暂无待审核申请。</div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="info-panel p-4">
+        <h2 class="h5 fw-bold mb-3"><i class="bi bi-clock-history me-1"></i>最新信息</h2>
+        <div class="vstack gap-3">
+          {% for item in recent_items %}
+            <a href="{{ url_for('items.detail', item_id=item.id) }}" class="d-flex justify-content-between align-items-start text-dark border-bottom pb-2">
+              <span>
+                <span class="fw-semibold d-block">{{ item.title|truncate(22) }}</span>
+                <span class="small text-muted">{{ item.owner.name }} · {{ item.created_at|format_dt('%m-%d %H:%M') }}</span>
+              </span>
+              <span class="badge {{ 'text-bg-danger' if item.item_type == 'lost' else 'text-bg-success' }}">{{ item.type_label }}</span>
+            </a>
+          {% else %}
+            <div class="text-muted">暂无信息。</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

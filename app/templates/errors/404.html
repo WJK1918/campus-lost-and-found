@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}页面不存在 · 校园失物招领{% endblock %}
+{% block content %}
+<section class="container">
+  <div class="empty-state bg-white rounded-4 mt-4">
+    <i class="bi bi-signpost-split"></i>
+    <h1 class="h4 fw-bold mt-3">404 · 页面不存在</h1>
+    <p>你访问的信息可能已被删除或链接有误。</p>
+    <a href="{{ url_for('items.index') }}" class="btn btn-primary">返回首页</a>
+  </div>
+</section>
+{% endblock %}

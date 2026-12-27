@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}我的申请 · 校园失物招领{% endblock %}
+
+{% block content %}
+<section class="container mt-4">
+  <div class="mb-3">
+    <h1 class="h4 fw-bold mb-1">我的认领申请</h1>
+    <p class="text-muted small mb-0">跟踪你提交的认领申请，待审核的申请可以取消。</p>
+  </div>
+
+  {% if claims %}
+    <div class="vstack gap-3">
+      {% for claim in claims %}
+        <div class="info-panel p-4">
+          <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+            <div>
+              <a href="{{ url_for('items.detail', item_id=claim.item.id) }}" class="h5 fw-bold text-dark mb-1 d-inline-block">{{ claim.item.title }}</a>
+              <div class="small text-muted">{{ claim.item.location }} · {{ claim.item.type_label }}</div>
+            </div>
+            {% if claim.status == 'pending' %}
+              <span class="badge text-bg-warning text-dark align-self-start">待审核</span>
+            {% elif claim.status == 'approved' %}
+              <span class="badge text-bg-success align-self-start">已通过</span>
+            {% elif claim.status == 'rejected' %}
+              <span class="badge text-bg-secondary align-self-start">已驳回</span>
+            {% else %}
+              <span class="badge badge-soft align-self-start">已取消</span>
+            {% endif %}
+          </div>
+          <p class="text-secondary mb-2" style="white-space: pre-line;">{{ claim.message }}</p>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="small text-muted">提交时间：{{ claim.created_at|format_dt }}</span>
+            {% if claim.status == 'pending' %}
+              <form method="post" action="{{ url_for('claims.cancel', claim_id=claim.id) }}" onsubmit="return confirm('确定取消这条申请吗？');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">取消申请</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state bg-white rounded-4">
+      <i class="bi bi-send"></i>
+      <h5 class="mt-3">还没有提交过申请</h5>
+      <p class="mb-3">在信息详情页找到你丢失或拾获的物品，提交认领说明。</p>
+      <a href="{{ url_for('items.index') }}" class="btn btn-primary">去浏览信息</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

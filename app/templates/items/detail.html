@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} · 校园失物招领{% endblock %}
+
+{% block content %}
+<section class="container mt-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{{ url_for('items.index') }}">浏览信息</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ item.title }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      {% if item.image_filename %}
+        <img src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" class="detail-image" alt="{{ item.title }}">
+      {% else %}
+        <div class="detail-placeholder item-placeholder {{ item.item_type }}">
+          <i class="bi {{ 'bi-search-heart' if item.item_type == 'lost' else 'bi-bag-check' }}"></i>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-7">
+      <div class="info-panel p-4 h-100">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <span class="badge {{ 'text-bg-danger' if item.item_type == 'lost' else 'text-bg-success' }}">{{ item.type_label }}</span>
+          {% if item.status == 'open' %}
+            <span class="badge text-bg-primary">可申请</span>
+          {% elif item.status == 'pending' %}
+            <span class="badge text-bg-warning text-dark">有待审核申请</span>
+          {% elif item.status == 'resolved' %}
+            <span class="badge text-bg-secondary">已解决</span>
+          {% else %}
+            <span class="badge badge-soft">已关闭</span>
+          {% endif %}
+          <span class="badge badge-soft">{{ item.category }}</span>
+        </div>
+
+        <h1 class="h3 fw-bold mb-3">{{ item.title }}</h1>
+        <p class="text-secondary mb-4" style="white-space: pre-line;">{{ item.description }}</p>
+
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6">
+            <div class="text-muted small mb-1"><i class="bi bi-geo-alt me-1"></i>地点</div>
+            <div class="fw-semibold">{{ item.location }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted small mb-1"><i class="bi bi-calendar-event me-1"></i>丢失/拾获时间</div>
+            <div class="fw-semibold">{{ item.event_time|format_dt if item.event_time else '未填写' }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted small mb-1"><i class="bi bi-person me-1"></i>发布者</div>
+            <div class="fw-semibold">{{ item.owner.name }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted small mb-1"><i class="bi bi-telephone me-1"></i>联系方式</div>
+            <div class="fw-semibold">
+              {% if current_user.is_authenticated and (current_user.id == item.owner_id or current_user.is_admin) %}
+                {{ item.contact or '未填写' }}
+                <span class="badge badge-soft ms-1">仅自己/管理员可见完整信息</span>
+              {% else %}
+                {{ item.contact|mask_contact }}
+                <span class="badge badge-soft ms-1">已脱敏</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          {% if can_manage %}
+            {% if item.status not in ['resolved', 'closed'] %}
+              <a href="{{ url_for('items.edit', item_id=item.id) }}" class="btn btn-outline-primary"><i class="bi bi-pencil me-1"></i>编辑信息</a>
+            {% endif %}
+            {% if item.status != 'closed' %}
+              <form method="post" action="{{ url_for('items.close', item_id=item.id) }}" onsubmit="return confirm('确定关闭这条信息吗？关闭后待审核申请会被自动驳回。');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-x-circle me-1"></i>关闭信息</button>
+              </form>
+            {% endif %}
+          {% endif %}
+          <a href="{{ url_for('items.index') }}" class="btn btn-light border">返回列表</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mt-4">
+    <div class="col-lg-7">
+      {% if can_manage %}
+        <div class="info-panel p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0"><i class="bi bi-inbox me-1"></i>收到的认领申请</h2>
+            <span class="badge badge-soft">{{ claims|length }} 条</span>
+          </div>
+          {% if claims %}
+            <div class="vstack gap-3">
+              {% for claim in claims %}
+                <div class="border rounded-3 p-3 bg-light-subtle">
+                  <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                    <div class="fw-semibold">{{ claim.claimant.name }} <span class="text-muted small fw-normal">{{ claim.claimant.email }}</span></div>
+                    {% if claim.status == 'pending' %}
+                      <span class="badge text-bg-warning text-dark">待审核</span>
+                    {% elif claim.status == 'approved' %}
+                      <span class="badge text-bg-success">已通过</span>
+                    {% elif claim.status == 'rejected' %}
+                      <span class="badge text-bg-secondary">已驳回</span>
+                    {% else %}
+                      <span class="badge badge-soft">已取消</span>
+                    {% endif %}
+                  </div>
+                  <p class="mb-2" style="white-space: pre-line;">{{ claim.message }}</p>
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span class="small text-muted">{{ claim.created_at|format_dt }}</span>
+                    {% if claim.status == 'pending' and item.status in ['open', 'pending'] %}
+                      <div class="d-flex gap-2">
+                        <form method="post" action="{{ url_for('claims.review', claim_id=claim.id, action='approve') }}" onsubmit="return confirm('通过后物品将标记为已解决，其他待审核申请会自动驳回。确定通过吗？');">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button class="btn btn-sm btn-success">通过申请</button>
+                        </form>
+                        <form method="post" action="{{ url_for('claims.review', claim_id=claim.id, action='reject') }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button class="btn btn-sm btn-outline-secondary">驳回</button>
+                        </form>
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-muted py-4 text-center">还没有收到认领申请。</div>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="info-panel p-4">
+          <h2 class="h5 fw-bold mb-3"><i class="bi bi-shield-check me-1"></i>认领说明</h2>
+          <ul class="text-secondary mb-0">
+            <li>请描述物品的独有特征、丢失经过或其他可核实的信息。</li>
+            <li>发布者审核通过后，物品状态会变为“已解决”，你会在消息中心收到通知。</li>
+            <li>请勿在申请中填写身份证号、银行卡号等敏感信息。</li>
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-5">
+      {% if current_user.is_authenticated %}
+        {% if current_user.id == item.owner_id %}
+          <div class="info-panel p-4">
+            <h2 class="h5 fw-bold mb-2"><i class="bi bi-stars me-1"></i>这是你发布的信息</h2>
+            <p class="text-muted mb-0">请及时查看左侧申请并审核；也可以通过编辑功能补充信息。</p>
+          </div>
+        {% elif item.status in ['resolved', 'closed'] %}
+          <div class="info-panel p-4">
+            <h2 class="h5 fw-bold mb-2">该信息已结束</h2>
+            <p class="text-muted mb-0">物品已解决或信息已关闭，无法继续提交认领申请。</p>
+          </div>
+        {% elif my_pending_claim %}
+          <div class="info-panel p-4">
+            <h2 class="h5 fw-bold mb-2"><i class="bi bi-hourglass-split me-1"></i>申请审核中</h2>
+            <p class="text-muted mb-0">你已提交申请，请等待发布者审核，结果会通过站内消息通知你。</p>
+          </div>
+        {% else %}
+          <div class="info-panel p-4">
+            <h2 class="h5 fw-bold mb-2"><i class="bi bi-hand-index-thumb me-1"></i>申请认领</h2>
+            <p class="text-muted small">提交后发布者会收到通知；同一信息同时只保留一个通过的申请。</p>
+            <form method="post" action="{{ url_for('claims.create', item_id=item.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="mb-3">
+                <label class="form-label small fw-semibold" for="message">认领说明 / 物品特征</label>
+                <textarea class="form-control" id="message" name="message" rows="5" required placeholder="例如：双肩包侧袋有一张校园卡，包上有蓝色挂件……"></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary w-100"><i class="bi bi-send me-1"></i>提交认领申请</button>
+            </form>
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="info-panel p-4 text-center">
+          <h2 class="h5 fw-bold mb-2">登录后申请认领</h2>
+          <p class="text-muted small">登录后可以提交认领说明，并跟踪审核结果。</p>
+          <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-primary w-100">去登录</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary w-100 mt-2">注册新账号</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

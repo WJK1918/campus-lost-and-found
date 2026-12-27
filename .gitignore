@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# Flask / local data
+instance/
+*.sqlite3
+*.db
+
+# Uploaded images
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+
+# Environment and editor
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

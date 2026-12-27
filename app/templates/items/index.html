@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}校园失物招领 · 首页{% endblock %}
+
+{% block content %}
+<section class="container mt-4">
+  <div class="hero">
+    <div class="row align-items-center g-4 position-relative" style="z-index: 1;">
+      <div class="col-lg-7">
+        <div class="badge rounded-pill text-bg-light text-success mb-3 px-3 py-2">校园失物招领 · 一周冲刺版</div>
+        <h1 class="display-5 fw-bold mb-3">丢了东西别着急，<br>让信息更快找到主人。</h1>
+        <p class="lead mb-4">发布寻物启事或招领启事，按地点、类别快速检索，线上提交认领申请，发布者审核后即可完成归还。</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('items.create') }}" class="btn btn-light text-success fw-semibold px-4"><i class="bi bi-plus-circle me-1"></i>发布信息</a>
+          <a href="#items" class="btn btn-outline-light px-4">浏览最新信息</a>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="d-flex flex-wrap gap-3 justify-content-lg-end">
+          <div class="hero-stat"><strong>{{ stats.total }}</strong><span class="small text-white-50">全部信息</span></div>
+          <div class="hero-stat"><strong>{{ stats.open }}</strong><span class="small text-white-50">进行中</span></div>
+          <div class="hero-stat"><strong>{{ stats.resolved }}</strong><span class="small text-white-50">已解决</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container mt-4">
+  <div class="card search-card">
+    <div class="card-body p-3 p-md-4">
+      <form method="get" action="{{ url_for('items.index') }}" class="row g-2 align-items-end">
+        <div class="col-lg-4">
+          <label class="form-label small text-muted mb-1">关键词</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" class="form-control border-start-0" name="q" value="{{ q }}" placeholder="物品名称、地点、描述关键词">
+          </div>
+        </div>
+        <div class="col-6 col-lg-2">
+          <label class="form-label small text-muted mb-1">类型</label>
+          <select class="form-select" name="type">
+            <option value="">全部类型</option>
+            <option value="lost" {% if type_filter == 'lost' %}selected{% endif %}>寻物启事</option>
+            <option value="found" {% if type_filter == 'found' %}selected{% endif %}>招领启事</option>
+          </select>
+        </div>
+        <div class="col-6 col-lg-2">
+          <label class="form-label small text-muted mb-1">分类</label>
+          <select class="form-select" name="category">
+            <option value="">全部分类</option>
+            {% for category in CATEGORIES %}
+              <option value="{{ category }}" {% if category_filter == category %}selected{% endif %}>{{ category }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-lg-2">
+          <label class="form-label small text-muted mb-1">状态</label>
+          <select class="form-select" name="status">
+            <option value="">未关闭</option>
+            {% for value, label in [('open', '可申请'), ('pending', '待审核'), ('resolved', '已解决'), ('closed', '已关闭')] %}
+              <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-lg-2 d-grid">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>筛选</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="container mt-4" id="items">
+  <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+    <div>
+      <h2 class="section-title h4 mb-1">最新失物与招领</h2>
+      <p class="text-muted small mb-0">共找到 {{ total }} 条信息{% if q %}，关键词“{{ q }}”{% endif %}</p>
+    </div>
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('items.create') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>发布新信息</a>
+    {% endif %}
+  </div>
+
+  {% if items %}
+    <div class="row g-4">
+      {% for item in items %}
+        <div class="col-sm-6 col-lg-4">
+          <div class="card item-card h-100">
+            {% if item.image_filename %}
+              <img src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" class="card-img-top item-img" alt="{{ item.title }}">
+            {% else %}
+              <div class="item-placeholder {{ item.item_type }}"><i class="bi {{ 'bi-search-heart' if item.item_type == 'lost' else 'bi-bag-check' }}"></i></div>
+            {% endif %}
+            <div class="card-body">
+              <div class="d-flex flex-wrap gap-2 mb-2">
+                <span class="badge {{ 'text-bg-danger' if item.item_type == 'lost' else 'text-bg-success' }}">{{ item.type_label }}</span>
+                {% if item.status == 'open' %}
+                  <span class="badge text-bg-primary">可申请</span>
+                {% elif item.status == 'pending' %}
+                  <span class="badge text-bg-warning text-dark">待审核</span>
+                {% elif item.status == 'resolved' %}
+                  <span class="badge text-bg-secondary">已解决</span>
+                {% else %}
+                  <span class="badge badge-soft">已关闭</span>
+                {% endif %}
+              </div>
+              <h5 class="fw-bold mb-2">
+                <a href="{{ url_for('items.detail', item_id=item.id) }}" class="text-dark">{{ item.title }}</a>
+              </h5>
+              <p class="text-muted small mb-2">
+                <i class="bi bi-geo-alt me-1"></i>{{ item.location }}
+                <span class="mx-1">·</span>{{ item.category }}
+              </p>
+              <p class="card-text text-secondary small mb-0">{{ item.description|truncate(62) }}</p>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0 d-flex justify-content-between align-items-center">
+              <span class="small text-muted"><i class="bi bi-clock me-1"></i>{{ item.created_at|format_dt('%m-%d %H:%M') }}</span>
+              <span class="small text-muted">{{ item.claim_count }} 条申请</span>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if pages > 1 %}
+      <nav class="mt-4" aria-label="分页">
+        <ul class="pagination justify-content-center">
+          <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('items.index', page=page-1, q=q, type=type_filter, category=category_filter, status=status_filter) }}">上一页</a>
+          </li>
+          {% for p in range(1, pages + 1) %}
+            <li class="page-item {% if p == page %}active{% endif %}">
+              <a class="page-link" href="{{ url_for('items.index', page=p, q=q, type=type_filter, category=category_filter, status=status_filter) }}">{{ p }}</a>
+            </li>
+          {% endfor %}
+          <li class="page-item {% if page >= pages %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('items.index', page=page+1, q=q, type=type_filter, category=category_filter, status=status_filter) }}">下一页</a>
+          </li>
+        </ul>
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state bg-white rounded-4">
+      <i class="bi bi-inbox"></i>
+      <h5 class="mt-3">暂时没有符合条件的信息</h5>
+      <p class="mb-3">换个关键词试试，或者发布第一条失物/招领信息。</p>
+      <a href="{{ url_for('items.create') }}" class="btn btn-primary">发布信息</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

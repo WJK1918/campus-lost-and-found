@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}注册 · 校园失物招领{% endblock %}
+
+{% block content %}
+<section class="container auth-wrap">
+  <div class="card auth-card">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-center mb-4">
+        <div class="brand-icon mx-auto mb-2" style="width: 48px; height: 48px; font-size: 1.3rem;"><i class="bi bi-person-plus"></i></div>
+        <h1 class="h4 fw-bold mb-1">创建账号</h1>
+        <p class="text-muted small mb-0">加入校园失物招领，让失物更快回家</p>
+      </div>
+      <form method="post" action="{{ url_for('auth.register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="name">姓名 / 昵称</label>
+          <input type="text" class="form-control" id="name" name="name" maxlength="60" required autofocus value="{{ request.form.get('name', '') }}" placeholder="例如：小李">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="email">邮箱</label>
+          <input type="email" class="form-control" id="email" name="email" required value="{{ request.form.get('email', '') }}" placeholder="name@campus.edu">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="password">密码</label>
+          <input type="password" class="form-control" id="password" name="password" required minlength="6" placeholder="至少 6 位">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="confirm">确认密码</label>
+          <input type="password" class="form-control" id="confirm" name="confirm" required minlength="6" placeholder="再次输入密码">
+        </div>
+        <button type="submit" class="btn btn-primary w-100 py-2">注册并登录</button>
+      </form>
+      <div class="text-center mt-3 small text-muted">
+        已有账号？<a href="{{ url_for('auth.login') }}" class="fw-semibold">去登录</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

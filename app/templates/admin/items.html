@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}内容管理 · 校园失物招领{% endblock %}
+
+{% block content %}
+<section class="container mt-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h4 fw-bold mb-1">内容管理</h1>
+      <p class="text-muted small mb-0">共 {{ items|length }} 条信息，可查看详情或删除违规内容。</p>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-light border btn-sm"><i class="bi bi-arrow-left me-1"></i>返回后台</a>
+  </div>
+
+  <div class="info-panel p-0 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table mb-0 align-middle">
+        <thead class="table-light">
+          <tr><th>ID</th><th>标题</th><th>类型</th><th>状态</th><th>发布者</th><th>时间</th><th class="text-end">操作</th></tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td class="text-muted">#{{ item.id }}</td>
+              <td><a href="{{ url_for('items.detail', item_id=item.id) }}" class="fw-semibold text-dark">{{ item.title|truncate(28) }}</a></td>
+              <td><span class="badge {{ 'text-bg-danger' if item.item_type == 'lost' else 'text-bg-success' }}">{{ item.type_label }}</span></td>
+              <td>{{ item.status_label }}</td>
+              <td>{{ item.owner.name }}</td>
+              <td class="small text-muted">{{ item.created_at|format_dt('%m-%d %H:%M') }}</td>
+              <td class="text-end">
+                <a href="{{ url_for('items.detail', item_id=item.id) }}" class="btn btn-sm btn-light border">查看</a>
+                <form method="post" action="{{ url_for('admin.delete_item', item_id=item.id) }}" class="d-inline" onsubmit="return confirm('确定删除这条信息？相关申请也会被删除，且无法恢复。');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-4">暂无信息。</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

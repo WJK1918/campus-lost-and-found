@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}文件过大 · 校园失物招领{% endblock %}
+{% block content %}
+<section class="container">
+  <div class="empty-state bg-white rounded-4 mt-4">
+    <i class="bi bi-file-earmark-x"></i>
+    <h1 class="h4 fw-bold mt-3">413 · 上传文件过大</h1>
+    <p>图片大小不能超过 5MB，请压缩后重新上传。</p>
+    <a href="{{ url_for('items.create') }}" class="btn btn-primary">重新发布</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑信息' if mode == 'edit' else '发布信息' }} · 校园失物招领{% endblock %}
+
+{% block content %}
+{% set current_type = item.item_type if item else request.form.get('item_type', 'lost') %}
+{% set current_category = item.category if item else request.form.get('category', '其他') %}
+{% set event_value = request.form.get('event_time', (item.event_time.strftime('%Y-%m-%dT%H:%M') if item and item.event_time else '')) %}
+<section class="container mt-4" style="max-width: 860px;">
+  <div class="d-flex align-items-center gap-2 mb-3">
+    <a href="{{ url_for('items.index') }}" class="btn btn-sm btn-light border"><i class="bi bi-arrow-left"></i></a>
+    <div>
+      <h1 class="h4 fw-bold mb-0">{{ '编辑失物/招领信息' if mode == 'edit' else '发布失物/招领信息' }}</h1>
+      <p class="text-muted small mb-0">信息越具体，越容易被正确匹配和认领。</p>
+    </div>
+  </div>
+
+  <div class="info-panel p-4">
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label fw-semibold">信息类型 <span class="text-danger">*</span></label>
+          <div class="d-flex flex-wrap gap-3">
+            <div class="form-check form-check-inline border rounded-3 px-3 py-2">
+              <input class="form-check-input" type="radio" name="item_type" id="typeLost" value="lost" {% if current_type == 'lost' %}checked{% endif %}>
+              <label class="form-check-label" for="typeLost"><i class="bi bi-search-heart text-danger me-1"></i>我丢了东西（寻物启事）</label>
+            </div>
+            <div class="form-check form-check-inline border rounded-3 px-3 py-2">
+              <input class="form-check-input" type="radio" name="item_type" id="typeFound" value="found" {% if current_type == 'found' %}checked{% endif %}>
+              <label class="form-check-label" for="typeFound"><i class="bi bi-bag-check text-success me-1"></i>我捡到东西（招领启事）</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-8">
+          <label class="form-label fw-semibold" for="title">标题 <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="title" name="title" maxlength="120" required value="{{ request.form.get('title', item.title if item else '') }}" placeholder="例如：黑色双肩包（图书馆三楼）">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold" for="category">分类 <span class="text-danger">*</span></label>
+          <select class="form-select" id="category" name="category" required>
+            {% for category in CATEGORIES %}
+              <option value="{{ category }}" {% if current_category == category %}selected{% endif %}>{{ category }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" for="location">地点 <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="location" name="location" maxlength="120" required value="{{ request.form.get('location', item.location if item else '') }}" placeholder="例如：图书馆三楼自习区">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" for="event_time">丢失 / 拾获时间</label>
+          <input type="datetime-local" class="form-control" id="event_time" name="event_time" value="{{ event_value }}">
+        </div>
+
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="description">详细描述 <span class="text-danger">*</span></label>
+          <textarea class="form-control" id="description" name="description" rows="5" required placeholder="描述物品颜色、品牌、特征、丢失/拾获经过等。认领核实时会用到这些信息。">{{ request.form.get('description', item.description if item else '') }}</textarea>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" for="contact">联系方式</label>
+          <input type="text" class="form-control" id="contact" name="contact" maxlength="120" value="{{ request.form.get('contact', item.contact if item else '') }}" placeholder="手机号或邮箱（公开展示时会脱敏）">
+          <div class="form-text">完整联系方式仅自己和管理员可见。</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" for="image">物品图片</label>
+          <input type="file" class="form-control" id="image" name="image" accept="image/png,image/jpeg,image/gif,image/webp">
+          <div class="form-text">支持 PNG/JPG/GIF/WEBP，大小不超过 5MB。</div>
+          {% if item and item.image_filename %}
+            <div class="mt-2 d-flex align-items-center gap-2">
+              <img src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" alt="当前图片" class="rounded-3" style="width: 84px; height: 64px; object-fit: cover;">
+              <span class="small text-muted">当前图片，上传新图片会替换它。</span>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>{{ '保存修改' if mode == 'edit' else '发布信息' }}</button>
+        <a href="{{ url_for('items.detail', item_id=item.id) if item else url_for('items.index') }}" class="btn btn-light border">取消</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
