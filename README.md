@@ -6,7 +6,8 @@
 
 [![CI](https://github.com/WJK1918/campus-lost-and-found/actions/workflows/ci.yml/badge.svg)](https://github.com/WJK1918/campus-lost-and-found/actions/workflows/ci.yml)
 
-> 详细的分工、开发排期和协作规范见 [docs/四组分工与开发执行方案.docx](docs/四组分工与开发执行方案.docx)。
+> 详细的分工、开发排期和协作规范见 [docs/四组分工与开发执行方案.docx](docs/四组分工与开发执行方案.docx)。  
+> 按序号依次推进的开发完成顺序表见 [docs/开发完成顺序表.docx](docs/开发完成顺序表.docx)。
 
 ![首页预览](docs/screenshots/home.png)
 
