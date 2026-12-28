@@ -242,9 +242,23 @@ def close(item_id):
 @bp.route("/my/items")
 @login_required
 def my_items():
-    items = (
-        Item.query.filter_by(owner_id=current_user.id)
-        .order_by(Item.created_at.desc())
-        .all()
+    status_filter = request.args.get("status", "").strip()
+    base_query = Item.query.filter_by(owner_id=current_user.id)
+    counts = {
+        status: base_query.filter_by(status=status).count() for status in ITEM_STATUS
+    }
+
+    query = base_query
+    if status_filter in ITEM_STATUS:
+        query = query.filter_by(status=status_filter)
+    else:
+        status_filter = ""
+    items = query.order_by(Item.created_at.desc()).all()
+
+    return render_template(
+        "items/my_items.html",
+        items=items,
+        counts=counts,
+        total=base_query.count(),
+        status_filter=status_filter,
     )
-    return render_template("items/my_items.html", items=items)
