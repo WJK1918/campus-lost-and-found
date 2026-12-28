@@ -41,6 +41,9 @@ def parse_event_time(value):
         return None
 
 
+MAX_IMAGE_SIZE = 5 * 1024 * 1024
+
+
 def save_image(file):
     """Validate and save an uploaded image, returning its generated filename."""
     if not file or not file.filename:
@@ -49,6 +52,15 @@ def save_image(file):
     allowed = current_app.config["ALLOWED_EXTENSIONS"]
     if ext not in allowed:
         raise ValueError("图片仅支持 PNG、JPG、JPEG、GIF、WEBP 格式。")
+
+    file.stream.seek(0, os.SEEK_END)
+    size = file.stream.tell()
+    file.stream.seek(0)
+    if size == 0:
+        raise ValueError("图片文件是空的，请重新选择。")
+    if size > MAX_IMAGE_SIZE:
+        raise ValueError("图片大小不能超过 5MB。")
+
     filename = f"{uuid.uuid4().hex}.{ext}"
     upload_folder = current_app.config["UPLOAD_FOLDER"]
     os.makedirs(upload_folder, exist_ok=True)

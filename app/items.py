@@ -42,6 +42,40 @@ def _remove_image(filename):
         os.remove(path)
 
 
+def _read_form():
+    """Read the publish/edit form and return (data, error)."""
+    title = request.form.get("title", "").strip()
+    description = request.form.get("description", "").strip()
+    item_type = request.form.get("item_type", "lost")
+    category = request.form.get("category", "其他")
+    location = request.form.get("location", "").strip()
+    event_time_raw = request.form.get("event_time", "").strip()
+    contact = request.form.get("contact", "").strip()
+
+    error = None
+    if not title or not description or not location:
+        error = "标题、描述和地点为必填项。"
+    elif item_type not in ITEM_TYPES:
+        error = "信息类型不正确。"
+    elif category not in CATEGORIES:
+        error = "物品分类不正确。"
+
+    event_time = parse_event_time(event_time_raw)
+    if not error and event_time_raw and event_time is None:
+        error = "丢失/拾获时间格式不正确。"
+
+    data = {
+        "title": title,
+        "description": description,
+        "item_type": item_type,
+        "category": category,
+        "location": location,
+        "event_time": event_time,
+        "contact": contact,
+    }
+    return data, error
+
+
 @bp.route("/")
 @bp.route("/items")
 def index():
@@ -123,20 +157,9 @@ def detail(item_id):
 @login_required
 def create():
     if request.method == "POST":
-        title = request.form.get("title", "").strip()
-        description = request.form.get("description", "").strip()
-        item_type = request.form.get("item_type", "lost")
-        category = request.form.get("category", "其他")
-        location = request.form.get("location", "").strip()
-        event_time_raw = request.form.get("event_time", "")
-        contact = request.form.get("contact", "").strip()
-
-        if not title or not description or not location:
-            flash("标题、描述和地点为必填项。", "danger")
-        elif item_type not in ITEM_TYPES:
-            flash("信息类型不正确。", "danger")
-        elif category not in CATEGORIES:
-            flash("物品分类不正确。", "danger")
+        data, error = _read_form()
+        if error:
+            flash(error, "danger")
         else:
             try:
                 image_filename = save_image(request.files.get("image"))
@@ -144,16 +167,10 @@ def create():
                 flash(str(exc), "danger")
             else:
                 item = Item(
-                    title=title,
-                    description=description,
-                    item_type=item_type,
-                    category=category,
-                    location=location,
-                    event_time=parse_event_time(event_time_raw),
                     image_filename=image_filename,
-                    contact=contact,
                     status="open",
                     owner_id=current_user.id,
+                    **data,
                 )
                 db.session.add(item)
                 db.session.commit()
@@ -174,20 +191,9 @@ def edit(item_id):
         return redirect(url_for("items.detail", item_id=item.id))
 
     if request.method == "POST":
-        title = request.form.get("title", "").strip()
-        description = request.form.get("description", "").strip()
-        item_type = request.form.get("item_type", "lost")
-        category = request.form.get("category", "其他")
-        location = request.form.get("location", "").strip()
-        event_time_raw = request.form.get("event_time", "")
-        contact = request.form.get("contact", "").strip()
-
-        if not title or not description or not location:
-            flash("标题、描述和地点为必填项。", "danger")
-        elif item_type not in ITEM_TYPES:
-            flash("信息类型不正确。", "danger")
-        elif category not in CATEGORIES:
-            flash("物品分类不正确。", "danger")
+        data, error = _read_form()
+        if error:
+            flash(error, "danger")
         else:
             new_image = request.files.get("image")
             if new_image and new_image.filename:
@@ -199,13 +205,8 @@ def edit(item_id):
                 _remove_image(item.image_filename)
                 item.image_filename = image_filename
 
-            item.title = title
-            item.description = description
-            item.item_type = item_type
-            item.category = category
-            item.location = location
-            item.event_time = parse_event_time(event_time_raw)
-            item.contact = contact
+            for field, value in data.items():
+                setattr(item, field, value)
             db.session.commit()
             flash("信息已更新。", "success")
             return redirect(url_for("items.detail", item_id=item.id))
