@@ -21,11 +21,11 @@
         <div class="col-12">
           <label class="form-label fw-semibold">信息类型 <span class="text-danger">*</span></label>
           <div class="d-flex flex-wrap gap-3">
-            <div class="form-check form-check-inline border rounded-3 px-3 py-2">
+            <div class="form-check form-check-inline border rounded-3 ps-5 pe-3 py-2">
               <input class="form-check-input" type="radio" name="item_type" id="typeLost" value="lost" {% if current_type == 'lost' %}checked{% endif %}>
               <label class="form-check-label" for="typeLost"><i class="bi bi-search-heart text-danger me-1"></i>我丢了东西（寻物启事）</label>
             </div>
-            <div class="form-check form-check-inline border rounded-3 px-3 py-2">
+            <div class="form-check form-check-inline border rounded-3 ps-5 pe-3 py-2">
               <input class="form-check-input" type="radio" name="item_type" id="typeFound" value="found" {% if current_type == 'found' %}checked{% endif %}>
               <label class="form-check-label" for="typeFound"><i class="bi bi-bag-check text-success me-1"></i>我捡到东西（招领启事）</label>
             </div>
