@@ -13,15 +13,15 @@
 
   <div class="d-flex flex-wrap gap-2 mb-3">
     <a href="{{ url_for('items.my_items') }}" class="btn btn-sm {{ 'btn-primary' if not status_filter else 'btn-light border' }}">全部 {{ total }}</a>
-    {% for value, label in [('open', '可申请'), ('pending', '待审核'), ('resolved', '已解决'), ('closed', '已关闭')] %}
-      <a href="{{ url_for('items.my_items', status=value) }}" class="btn btn-sm {{ 'btn-primary' if status_filter == value else 'btn-light border' }}">{{ label }} {{ counts[value] }}</a>
+    {% for value, label in statuses.items() %}
+      <a href="{{ url_for('items.my_items', status=value) }}" class="btn btn-sm {{ 'btn-primary' if status_filter == value else 'btn-light border' }}">{{ label }} {{ counts.get(value, 0) }}</a>
     {% endfor %}
   </div>
 
   {% if items %}
     <div class="info-panel p-0 overflow-hidden">
       <div class="table-responsive">
-        <table class="table mb-0 align-middle">
+        <table class="table my-items-table mb-0 align-middle">
           <thead class="table-light">
             <tr>
               <th>信息</th>
@@ -51,8 +51,8 @@
                     <span class="badge badge-soft">已关闭</span>
                   {% endif %}
                 </td>
-                <td>{{ item.claim_count }}</td>
-                <td class="small text-muted">{{ item.created_at|format_dt }}</td>
+                <td><span class="d-md-none">申请数 </span>{{ item.claim_count }}</td>
+                <td class="small text-muted"><span class="d-md-none">发布于 </span>{{ item.created_at|format_dt }}</td>
                 <td class="text-end">
                   <a href="{{ url_for('items.detail', item_id=item.id) }}" class="btn btn-sm btn-outline-primary">查看</a>
                   {% if item.status not in ['resolved', 'closed'] %}

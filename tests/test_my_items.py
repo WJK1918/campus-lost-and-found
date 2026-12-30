@@ -29,6 +29,8 @@ def test_my_items_only_shows_own(client):
     text = client.get("/my/items").get_data(as_text=True)
     assert "我的寻物信息" in text
     assert "管理员发布的信息" not in text
+    assert "全部 1" in text and "可申请 1" in text
+    assert "已解决 0" in text
 
 
 def test_my_items_filter_by_status(client):
