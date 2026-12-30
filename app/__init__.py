@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from flask import Flask, render_template
 
 from .extensions import csrf, db, login_manager
-from .utils import format_dt, mask_contact
+from .utils import MAX_IMAGE_SIZE, format_dt, mask_contact
 
 
 def create_app(test_config=None):
@@ -21,7 +21,8 @@ def create_app(test_config=None):
             "sqlite:///" + os.path.join(app.instance_path, "lostfound.db"),
         ),
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
-        MAX_CONTENT_LENGTH=5 * 1024 * 1024,
+        # 还要给表单字段和 multipart 边界预留空间，单张图片仍限制为 5 MB。
+        MAX_CONTENT_LENGTH=MAX_IMAGE_SIZE + 1024 * 1024,
         UPLOAD_FOLDER=upload_folder,
         ALLOWED_EXTENSIONS={"png", "jpg", "jpeg", "gif", "webp"},
         SEED_DEMO=True,

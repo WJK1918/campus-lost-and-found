@@ -195,6 +195,7 @@ def edit(item_id):
         if error:
             flash(error, "danger")
         else:
+            old_filename = item.image_filename
             new_image = request.files.get("image")
             if new_image and new_image.filename:
                 try:
@@ -202,12 +203,13 @@ def edit(item_id):
                 except ValueError as exc:
                     flash(str(exc), "danger")
                     return render_template("items/form.html", item=item, mode="edit")
-                _remove_image(item.image_filename)
                 item.image_filename = image_filename
 
             for field, value in data.items():
                 setattr(item, field, value)
             db.session.commit()
+            if old_filename != item.image_filename:
+                _remove_image(old_filename)
             flash("信息已更新。", "success")
             return redirect(url_for("items.detail", item_id=item.id))
 

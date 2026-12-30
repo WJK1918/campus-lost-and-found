@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime
 
 from flask import current_app
+from PIL import Image
 
 from .extensions import db
 from .models import Notification
@@ -60,6 +61,14 @@ def save_image(file):
         raise ValueError("图片文件是空的，请重新选择。")
     if size > MAX_IMAGE_SIZE:
         raise ValueError("图片大小不能超过 5MB。")
+
+    expected = "JPEG" if ext in ("jpg", "jpeg") else ext.upper()
+    try:
+        with Image.open(file.stream, formats=[expected]) as image:
+            image.load()
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as exc:
+        raise ValueError("图片无法读取，请检查文件内容和后缀是否一致。") from exc
+    file.stream.seek(0)
 
     filename = f"{uuid.uuid4().hex}.{ext}"
     upload_folder = current_app.config["UPLOAD_FOLDER"]

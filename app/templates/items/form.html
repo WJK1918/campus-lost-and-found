@@ -2,8 +2,8 @@
 {% block title %}{{ '编辑信息' if mode == 'edit' else '发布信息' }} · 汕头大学校园失物招领系统{% endblock %}
 
 {% block content %}
-{% set current_type = item.item_type if item else request.form.get('item_type', 'lost') %}
-{% set current_category = item.category if item else request.form.get('category', '其他') %}
+{% set current_type = request.form.get('item_type', item.item_type if item else 'lost') %}
+{% set current_category = request.form.get('category', item.category if item else '其他') %}
 {% set event_value = request.form.get('event_time', (item.event_time.strftime('%Y-%m-%dT%H:%M') if item and item.event_time else '')) %}
 <section class="container mt-4" style="max-width: 860px;">
   <div class="d-flex align-items-center gap-2 mb-3">
