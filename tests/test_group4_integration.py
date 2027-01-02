@@ -72,6 +72,16 @@ def test_admin_delete_item_cascades_claims_and_image(app, client, tmp_path):
         [
             Claim(item_id=item.id, claimant_id=applicant.id, message="第一条申请"),
             Claim(item_id=item.id, claimant_id=second.id, message="第二条申请"),
+            Notification(
+                user_id=demo.id,
+                message="待删除信息的通知",
+                link=f"/items/{item.id}",
+            ),
+            Notification(
+                user_id=demo.id,
+                message="其他信息的通知",
+                link="/items/999",
+            ),
         ]
     )
     db.session.commit()
@@ -82,6 +92,8 @@ def test_admin_delete_item_cascades_claims_and_image(app, client, tmp_path):
     assert "信息已删除" in response.get_data(as_text=True)
     assert db.session.get(Item, item_id) is None
     assert Claim.query.filter_by(item_id=item_id).count() == 0
+    assert Notification.query.filter_by(link=f"/items/{item_id}").count() == 0
+    assert Notification.query.filter_by(link="/items/999").count() == 1
     assert not image_path.exists()
 
 
