@@ -48,6 +48,8 @@ def test_admin_dashboard_and_content_list(client):
     text = client.get("/admin/").get_data(as_text=True)
     assert "待审核的黑色背包" in text
     assert "申请人" in text
+    assert "信息总数" in text
+    assert "built-in" not in text
 
     text = client.get("/admin/items").get_data(as_text=True)
     assert "待审核的黑色背包" in text
