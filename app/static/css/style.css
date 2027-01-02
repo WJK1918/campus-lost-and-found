@@ -247,3 +247,36 @@ a {
     border-radius: 18px;
   }
 }
+
+@media (max-width: 767.98px) {
+  .my-items-table, .my-items-table tbody {
+    display: block;
+  }
+
+  .my-items-table thead {
+    display: none;
+  }
+
+  .my-items-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-bottom: 1px solid var(--bs-border-color);
+  }
+
+  .my-items-table tbody td {
+    padding: 0;
+    border: 0;
+  }
+
+  .my-items-table td:first-child {
+    width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .my-items-table td:last-child {
+    margin-left: auto;
+  }
+}

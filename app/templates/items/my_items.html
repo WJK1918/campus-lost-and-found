@@ -11,10 +11,17 @@
     <a href="{{ url_for('items.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>发布新信息</a>
   </div>
 
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="{{ url_for('items.my_items') }}" class="btn btn-sm {{ 'btn-primary' if not status_filter else 'btn-light border' }}">全部 {{ total }}</a>
+    {% for value, label in statuses.items() %}
+      <a href="{{ url_for('items.my_items', status=value) }}" class="btn btn-sm {{ 'btn-primary' if status_filter == value else 'btn-light border' }}">{{ label }} {{ counts.get(value, 0) }}</a>
+    {% endfor %}
+  </div>
+
   {% if items %}
     <div class="info-panel p-0 overflow-hidden">
       <div class="table-responsive">
-        <table class="table mb-0 align-middle">
+        <table class="table my-items-table mb-0 align-middle">
           <thead class="table-light">
             <tr>
               <th>信息</th>
@@ -44,8 +51,8 @@
                     <span class="badge badge-soft">已关闭</span>
                   {% endif %}
                 </td>
-                <td>{{ item.claim_count }}</td>
-                <td class="small text-muted">{{ item.created_at|format_dt }}</td>
+                <td><span class="d-md-none">申请数 </span>{{ item.claim_count }}</td>
+                <td class="small text-muted"><span class="d-md-none">发布于 </span>{{ item.created_at|format_dt }}</td>
                 <td class="text-end">
                   <a href="{{ url_for('items.detail', item_id=item.id) }}" class="btn btn-sm btn-outline-primary">查看</a>
                   {% if item.status not in ['resolved', 'closed'] %}
@@ -61,9 +68,15 @@
   {% else %}
     <div class="empty-state bg-white rounded-4">
       <i class="bi bi-journal-plus"></i>
-      <h5 class="mt-3">你还没有发布信息</h5>
-      <p class="mb-3">发布一条寻物或招领信息，让更多人看到。</p>
-      <a href="{{ url_for('items.create') }}" class="btn btn-primary">立即发布</a>
+      {% if status_filter %}
+        <h5 class="mt-3">这个状态下没有信息</h5>
+        <p class="mb-3">换一个状态看看，或者发布一条新的信息。</p>
+        <a href="{{ url_for('items.my_items') }}" class="btn btn-light border">查看全部</a>
+      {% else %}
+        <h5 class="mt-3">你还没有发布信息</h5>
+        <p class="mb-3">发布一条寻物或招领信息，让更多人看到。</p>
+        <a href="{{ url_for('items.create') }}" class="btn btn-primary">立即发布</a>
+      {% endif %}
     </div>
   {% endif %}
 </section>
