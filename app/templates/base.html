@@ -48,6 +48,9 @@
             <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
               <li><span class="dropdown-item-text small text-muted">{{ current_user.email }}</span></li>
               <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{{ url_for('profile.index') }}"><i class="bi bi-person me-1"></i>个人中心</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('profile.change_password') }}"><i class="bi bi-key me-1"></i>修改密码</a></li>
+              <li><hr class="dropdown-divider"></li>
               <li>
                 <form action="{{ url_for('auth.logout') }}" method="post">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

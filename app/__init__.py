@@ -39,11 +39,13 @@ def create_app(test_config=None):
     from .claims import bp as claims_bp
     from .items import bp as items_bp
     from .notifications import bp as notifications_bp
+    from .profile import bp as profile_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(items_bp)
     app.register_blueprint(claims_bp)
     app.register_blueprint(notifications_bp)
+    app.register_blueprint(profile_bp)
     app.register_blueprint(admin_bp)
 
     app.jinja_env.filters["mask_contact"] = mask_contact
