@@ -109,11 +109,13 @@ a {
 }
 
 .item-card {
+  position: relative;
   border: 0;
   border-radius: 18px;
   overflow: hidden;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
+  cursor: pointer;
 }
 
 .item-card:hover {
