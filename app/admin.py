@@ -13,7 +13,7 @@ from flask_login import current_user
 
 from .auth import admin_required
 from .extensions import db
-from .models import Claim, Item, User
+from .models import Claim, Item, Notification, User
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -78,6 +78,10 @@ def delete_item(item_id):
         path = os.path.join(current_app.config["UPLOAD_FOLDER"], item.image_filename)
         if os.path.exists(path):
             os.remove(path)
+    # 清理指向该信息详情页的通知，避免用户点击后进入 404 页面。
+    Notification.query.filter_by(
+        link=url_for("items.detail", item_id=item.id)
+    ).delete(synchronize_session=False)
     db.session.delete(item)
     db.session.commit()
     flash("信息已删除。", "success")
