@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}个人中心 · 汕头大学校园失物招领系统{% endblock %}
+
+{% block content %}
+<section class="container mt-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <h1 class="h4 fw-bold mb-1">个人中心</h1>
+      <p class="text-muted small mb-0">查看账号信息、发布统计和最近动态。</p>
+    </div>
+    <a href="{{ url_for('profile.change_password') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-key me-1"></i>修改密码</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="info-panel p-4 h-100">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <span class="profile-avatar">{{ current_user.name[:1] }}</span>
+          <div>
+            <h2 class="h5 fw-bold mb-1">{{ current_user.name }}</h2>
+            {% if current_user.is_admin %}
+              <span class="badge text-bg-primary">管理员</span>
+            {% else %}
+              <span class="badge badge-soft">普通用户</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="border-top pt-3 vstack gap-2 small">
+          <div class="d-flex justify-content-between gap-2">
+            <span class="text-muted">邮箱</span>
+            <span class="fw-semibold text-break text-end">{{ current_user.email }}</span>
+          </div>
+          <div class="d-flex justify-content-between gap-2">
+            <span class="text-muted">注册时间</span>
+            <span>{{ current_user.created_at|format_dt }}</span>
+          </div>
+          <div class="d-flex justify-content-between gap-2">
+            <span class="text-muted">账号角色</span>
+            <span>{{ '管理员' if current_user.is_admin else '普通用户' }}</span>
+          </div>
+        </div>
+        <div class="d-grid gap-2 mt-4">
+          <a href="{{ url_for('items.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>发布新信息</a>
+          <a href="{{ url_for('items.my_items') }}" class="btn btn-light border btn-sm">查看我的发布</a>
+          <a href="{{ url_for('claims.my_claims') }}" class="btn btn-light border btn-sm">查看我的申请</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="card stat-card h-100"><div class="card-body">
+            <div class="text-muted small mb-2"><i class="bi bi-journal-text me-1"></i>我的发布</div>
+            <div class="stat-value">{{ stats['items'] }}</div>
+          </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card stat-card h-100"><div class="card-body">
+            <div class="text-muted small mb-2"><i class="bi bi-hourglass-split me-1"></i>进行中</div>
+            <div class="stat-value">{{ stats.open_items }}</div>
+          </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card stat-card h-100"><div class="card-body">
+            <div class="text-muted small mb-2"><i class="bi bi-check2-circle me-1"></i>已解决</div>
+            <div class="stat-value">{{ stats.resolved_items }}</div>
+          </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card stat-card h-100"><div class="card-body">
+            <div class="text-muted small mb-2"><i class="bi bi-send me-1"></i>我的申请</div>
+            <div class="stat-value">{{ stats.claims }}</div>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="info-panel p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3 class="h6 fw-bold mb-0"><i class="bi bi-clock-history me-1"></i>最近发布</h3>
+              <a href="{{ url_for('items.my_items') }}" class="small">全部</a>
+            </div>
+            {% if recent_items %}
+              <div class="vstack gap-3">
+                {% for item in recent_items %}
+                  <a href="{{ url_for('items.detail', item_id=item.id) }}" class="text-dark border-bottom pb-2 d-block">
+                    <div class="d-flex justify-content-between gap-2">
+                      <span class="fw-semibold">{{ item.title|truncate(20) }}</span>
+                      <span class="badge {{ 'text-bg-danger' if item.item_type == 'lost' else 'text-bg-success' }} flex-shrink-0">{{ item.type_label }}</span>
+                    </div>
+                    <div class="small text-muted mt-1">{{ item.status_label }} · {{ item.created_at|format_dt('%m-%d %H:%M') }}</div>
+                  </a>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="text-muted small py-3">还没有发布过信息。</div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="info-panel p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3 class="h6 fw-bold mb-0"><i class="bi bi-send-check me-1"></i>最近申请</h3>
+              <a href="{{ url_for('claims.my_claims') }}" class="small">全部</a>
+            </div>
+            {% if recent_claims %}
+              <div class="vstack gap-3">
+                {% for claim in recent_claims %}
+                  <a href="{{ url_for('items.detail', item_id=claim.item.id) }}" class="text-dark border-bottom pb-2 d-block">
+                    <div class="d-flex justify-content-between gap-2">
+                      <span class="fw-semibold">{{ claim.item.title|truncate(18) }}</span>
+                      <span class="badge badge-soft flex-shrink-0">{{ claim.status_label }}</span>
+                    </div>
+                    <div class="small text-muted mt-1">{{ claim.created_at|format_dt('%m-%d %H:%M') }}</div>
+                  </a>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="text-muted small py-3">还没有提交过认领申请。</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
